@@ -114,6 +114,13 @@ class LibraryTest {
         echo "Всего создано пользователей: " . User::getUserCount() . "\n";
         echo "Всего операций в библиотеке: " . Library::getOperationsCount() . "\n";
         
+        echo "\n--- Демонстрация поиска книг ---\n";
+        $searchResults = $library->searchBooks("PHP");
+        echo "Найдено книг по запросу 'PHP': " . count($searchResults) . "\n";
+        foreach ($searchResults as $book) {
+            echo "  - {$book->title} ({$book->author})\n";
+        }
+        
         echo "\n=== ТЕСТ ЗАВЕРШЕН ===\n";
         echo "Общее время выполнения: " . date('H:i:s') . "\n";
     }
@@ -127,6 +134,13 @@ class LibraryTest {
             $library->loanBook(999, 1);
         } catch (Exception $e) {
             echo "✓ Корректная обработка несуществующей книги: " . $e->getMessage() . "\n";
+        }
+        
+        try {
+            // Пытаемся выдать книгу несуществующему пользователю
+            $library->loanBook(1, 999);
+        } catch (Exception $e) {
+            echo "✓ Корректная обработка несуществующего пользователя: " . $e->getMessage() . "\n";
         }
         
         try {
@@ -150,6 +164,7 @@ class LibraryTest {
         for ($i = 10; $i < 13; $i++) {
             try {
                 $library->loanBook($i, 99);
+                echo "✓ Книга $i успешно выдана\n";
             } catch (Exception $e) {
                 echo "❌ Неожиданная ошибка: " . $e->getMessage() . "\n";
             }
